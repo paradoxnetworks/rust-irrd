@@ -1,0 +1,22 @@
+[package]
+name = "irrd-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+irrd-core.workspace = true
+irrd-rpsl.workspace = true
+irrd-storage.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+flate2 = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking"] }
+
+[[bin]]
+name = "irrd-bench"
+path = "src/main.rs"
+
+[[bin]]
+name = "irrd-loadgen"
+path = "src/loadgen.rs"

@@ -1,0 +1,33 @@
+[Unit]
+Description=rust-irrd Internet Routing Registry mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=irrd
+Group=irrd
+ExecStartPre=/usr/local/bin/rust-irrd --config /etc/rust-irrd/config.toml --check-config
+ExecStart=/usr/local/bin/rust-irrd --config /etc/rust-irrd/config.toml
+# Reload re-reads [[sources]] without a restart; a file that fails the check is never sent.
+ExecReload=/usr/local/bin/rust-irrd --config /etc/rust-irrd/config.toml --check-config
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+# RocksDB can hold many table files open.
+LimitNOFILE=65536
+TimeoutStopSec=60
+StateDirectory=rust-irrd
+# Bind port 43 without running as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/rust-irrd
+# Secrets such as RUST_IRRD__WEB__ADMIN_TOKEN go here, mode 0600.
+EnvironmentFile=-/etc/rust-irrd/env
+
+[Install]
+WantedBy=multi-user.target

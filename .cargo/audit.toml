@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+    # crypto-bigint 0.5 (through p256 0.13): operations that should take constant time don't. We only
+    # verify NRTMv4 signatures with public keys, so there is no secret for timing to leak. Drop this
+    # entry when a p256 release moves to crypto-bigint >= 0.7.6.
+    "RUSTSEC-2026-0387",
+]

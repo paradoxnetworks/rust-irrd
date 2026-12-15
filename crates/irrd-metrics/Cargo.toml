@@ -1,0 +1,7 @@
+[package]
+name = "irrd-metrics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+prometheus = { version = "0.14", default-features = false }

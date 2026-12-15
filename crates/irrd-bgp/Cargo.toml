@@ -1,0 +1,32 @@
+[package]
+name = "irrd-bgp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# why: Prefix, the address type the RIB and the RPKI validation share
+irrd-core.workspace = true
+# why: WireError's Display, as the other crates' error types
+thiserror.workspace = true
+# why: the sessions' logs (the daemon's logging facade)
+tracing.workspace = true
+# why: the RIB's read-write lock (BgpView), shared by the session tasks and the web API; the workspace's lock
+# crate, already used by irrd-web and others
+parking_lot.workspace = true
+# why: the sessions' TCP listener, sockets and timers (the daemon's async runtime)
+tokio.workspace = true
+# why: CancellationToken, the daemon's shutdown signal, as irrd-rtr takes it
+tokio-util = "0.7"
+# why: the irrd_bgp_* metrics in the daemon's one registry
+irrd-metrics.workspace = true
+
+[dev-dependencies]
+# why: the integration tests use the test-only hooks (session::test_hooks)
+irrd-bgp = { path = ".", features = ["test-util"] }
+# why: the oracle test's BIRD working directory
+tempfile = "3"
+
+[features]
+# Test-only entry points (`BgpView::from_rib`), for other crates' tests; no production build enables it.
+test-util = []

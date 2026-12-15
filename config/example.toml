@@ -1,0 +1,162 @@
+# rust-irrd example configuration. Every setting has a default except the sources.
+# Any value can be overridden from the environment:
+#   RUST_IRRD__SERVER__HTTP_LISTEN="127.0.0.1:8080"
+#   RUST_IRRD__SOURCES__RADB__ENABLED=false
+# The URLs below are the published access points at the time of writing. Check each
+# registry's terms of use, and confirm its NRTM access policy, before mirroring.
+
+[server]
+whois_listen = ["[::]:43"]        # one address, or a list
+http_listen = "[::]:8080"
+http_max_connections = 10000      # further connections are closed; live event streams get at most 256 of them
+whois_max_connections = 10000
+whois_max_connections_per_client = 1000  # per IPv4 address or IPv6 /64; further ones are closed. 0: no limit of its own (behind a proxy)
+whois_max_queries_per_client = 250       # answered at once; the client's further queries wait. 0: no limit of its own
+whois_idle_timeout_seconds = 30
+whois_rate_limit_qps = 0          # per client address; 0 disables
+whois_rate_limit_burst = 100
+whois_max_query_bytes = 65536
+whois_slow_log_seconds = 2        # warn about a connection whose answering, sending and client waits add up to this; 0 disables
+log_json = false
+
+[storage]
+engine = "rocksdb"
+path = "/var/lib/rust-irrd"
+block_cache_mb = 256
+write_buffer_mb = 64
+
+[performance]
+query_cache_mb = 256              # set expansion cache
+import_batch_size = 10000         # KiB of object text per import write batch and parse chunk (at least 64)
+import_threads = 8                # parser threads per import
+max_concurrent_queries = 1000
+nrtm_group_size = 1000            # NRTMv3 operations per atomic commit
+
+[limits]
+max_set_depth = 256               # queries past a limit fail; they never return partial sets
+max_set_members = 5000000
+max_query_seconds = 60
+max_response_mb = 512             # object text of one answer; of one request (GraphQL, dashboard search): its reads, selected fields and field copies together
+max_total_response_mb = 2048      # object text of all answers in progress; memory in use is a few times this
+max_object_mb = 16
+
+[mirroring]
+enabled = true
+poll_interval_seconds = 300      # IRRd's import_timer default; per source below where an upstream wants less
+retry_interval_seconds = 60       # first retry; doubles per failure
+max_backoff_seconds = 3600
+snapshot_refresh_interval_hours = 24   # only for sources without NRTM; 0 disables
+min_reload_interval_seconds = 3600     # shortest time between automatic reloads of one source
+nrtm_timeout_seconds = 300
+
+[graphql]
+enabled = true
+playground = true                 # the playground page loads its JavaScript from a CDN
+max_depth = 12
+max_complexity = 10000
+request_timeout_seconds = 60
+max_request_kb = 1024
+max_response_mb = 256
+# auth_token = "change-me"        # require "Authorization: Bearer <token>"
+
+[web]
+# Operator actions (pause, reload, ...) are off until a token is set. Reads need no token.
+# admin_token = "change-me"
+allow_unauthenticated_admin = false
+# status_server_name = "irr-01.example.net"   # /v1/status/ then starts "IRRD in irr-01.example.net running version"
+
+
+# Router prefix lists at go-irr's URLs (/arista/v4/AS-EXAMPLE, ...), generated natively (a port of bgpq4).
+# [prefix_lists]
+# enabled = true
+# sources = ["RIPE", "RADB"]       # default sources for requests; unset: RPKI and the RIRs; []: all
+# match_parent = true              # allow more-specifics up to /24 and /48 (bgpq4 -R)
+# allow_source_override = true     # accept ?sources=
+# cache_seconds = 300
+
+# Dashboard branding, all optional: the name in the header and page titles, and a "Powered by" credit with a
+# logo (.svg or .png; logo_dark for the dark theme). Unset, the dashboard says "rust-irrd".
+# [web.branding]
+# name = "irr.example"
+# node = "site-01"                # this server, shown at the foot of every page (handy behind anycast)
+# powered_by_url = "https://example.net"
+# powered_by_name = "Example Networks"
+# powered_by_label = "Powered and hosted by"   # the words before the credit; "Powered by" unset
+# logo = "/etc/rust-irrd/brand/logo.svg"
+# logo_dark = "/etc/rust-irrd/brand/logo-dark.svg"
+# about = """What this service is, shown on the About page. Blank lines separate paragraphs."""
+
+[rpki]
+# RPKI-aware mode, as IRRd: validates routes against ROAs, hides RPKI-invalid routes by default, adds
+# rpki-ov-state to WHOIS output and serves an RPKI pseudo-source. Off unless roa_source or tal_dir is set;
+# set one, not both.
+# roa_source = "https://rpki.gin.ntt.net/api/export.json"   # download a ROA export, or
+# tal_dir = "/etc/rust-irrd/tals"   # the built-in validator: fetches and validates the RPKI repositories itself
+#                                   # from the .tal files here (the first run takes minutes)
+# cache_dir = "/var/lib/rust-irrd/rpki-cache"   # validator cache (default: rpki-cache under storage.path); a
+#                                   # directory of its own: whatever in it a run does not use is deleted
+# validator_timeout_seconds = 3600  # hard limit of one validator run (rpki-client's default)
+# validator_max_parallel = 16       # repositories synced at once (ours; rpki-client bounds each transport)
+# slurm_source = "/etc/rust-irrd/slurm.json"
+roa_import_timer = 3600           # seconds between ROA polls (StayRTR uses 600)
+# rtr_listen = ["[::]:8282"]       # also serve the ROAs and ASPAs to routers over RTR (versions 0-2)
+# rtr_max_clients = 1000          # routers served at once; further connections are closed
+# rtr_max_clients_per_client = 100  # of those, from one IPv4 address or IPv6 /64. 0: no limit of its own
+# priority = 0                    # RPKI pseudo-source position in default query order (default: last)
+
+[bgp]
+# Receive-only BGP sessions from route collectors, whose routes the RPKI explorer shows. Off unless listen is
+# set; the neighbours connect (passive) and nothing is ever announced. See docs/CONFIGURATION.md.
+# listen = ["[::]:1179"]          # not 179: that stays with a BGP daemon on the same host
+# local_as = 65000
+# router_id = "192.0.2.1"
+# hold_time = 90                  # seconds offered; the session uses the smaller of this and the neighbour's
+# max_prefixes = 1500000          # per session; one more ends it (Cease) and drops its routes
+# max_rib_mb = 600                # memory budget, all sessions together: past it the largest session ends (Cease 6/8)
+#
+# [[bgp.neighbors]]               # the only addresses allowed to connect
+# name = "collector-1"            # the session's name in the explorer, the logs and the metrics
+# address = "2001:db8::1"
+# remote_as = 64500
+
+[history]
+enabled = true                    # NRTM operation history for the Live Updates page
+max_age_hours = 168
+max_disk_mb = 2048
+
+[[sources]]
+name = "RADB"
+enabled = true
+priority = 20                     # lower is searched first
+snapshot_url = "ftp://ftp.radb.net/radb/dbase/radb.db.gz"
+snapshot_serial_url = "ftp://ftp.radb.net/radb/dbase/RADB.CURRENTSERIAL"
+nrtm_protocol = "v3"
+nrtm_host = "nrtm.radb.net"
+nrtm_port = 43
+# poll_interval_seconds = 3600     # some upstreams expect no more than hourly
+# object_class_filter = ["route", "route6", "as-set", "aut-num"]
+# snapshot_min_objects = 1000000      # refuse a snapshot smaller than this
+# snapshot_max_shrink_percent = 20    # or one shrinking the source by more than this (default: no limit). A file
+#                                     # holding no valid object is always refused, unless this is 100
+# reload_on_serial_gap = false        # gaps are warnings by default, as filtered streams have them
+# keep_journal = true                 # serve this source to other mirrors over NRTMv3 (-g), with upstream serials
+# nrtm_access_list = ["192.0.2.0/24"] # who may; nobody by default
+# required = true                     # readiness waits for this source's first import
+
+# RIPE's NRTMv4 feed replaces free-text remarks with "remarks: Dummified"; its NRTMv3 stream and FTP dumps
+# keep them. See docs/CONFIGURATION.md. NRTMv3 instead: snapshot_url https://ftp.ripe.net/ripe/dbase/ripe.db.gz,
+# snapshot_serial_url .../RIPE.CURRENTSERIAL, nrtm_host whois.ripe.net, nrtm_port 4444 (access list required).
+[[sources]]
+name = "RIPE"
+enabled = true
+priority = 10
+nrtm_protocol = "v4"
+nrtm4_notification_url = "https://nrtm.db.ripe.net/nrtmv4/RIPE/update-notification-file.jose"
+# Published at https://ftp.ripe.net/ripe/dbase/nrtmv4/nrtmv4_public_key.txt (checked against a live
+# notification file on 2026-11-03). This is the trust anchor: confirm it yourself before relying on it.
+nrtm4_public_key = """
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+CLQbYt7qLVBuC/cTeEwKBpVLl2M
+TexDGnZzWUWGC4SEBgD7qLDm/k3e6JXI+V3O5gVj4obDlcX7lzm3WkEwgw==
+-----END PUBLIC KEY-----
+"""

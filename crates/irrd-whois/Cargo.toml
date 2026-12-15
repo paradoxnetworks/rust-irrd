@@ -1,0 +1,18 @@
+[package]
+name = "irrd-whois"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+irrd-core.workspace = true
+irrd-rpsl.workspace = true
+irrd-storage.workspace = true
+irrd-query.workspace = true
+irrd-metrics.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+tokio.workspace = true
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing.workspace = true
+parking_lot.workspace = true
+[dev-dependencies]
+tempfile = "3"

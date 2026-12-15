@@ -1,0 +1,17 @@
+[package]
+name = "irrd-graphql"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+irrd-core.workspace = true
+irrd-rpsl.workspace = true
+irrd-storage.workspace = true
+irrd-query.workspace = true
+irrd-whois.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+tokio.workspace = true
+tracing.workspace = true
+async-graphql = { version = "7", features = ["dataloader", "dynamic-schema"] }
+[dev-dependencies]
+tempfile = "3"

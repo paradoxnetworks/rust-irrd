@@ -1,0 +1,271 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/spline-sans-mono/index.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --background: #e9eff1;
+  --foreground: #10242e;
+  --card: #f8fbfb;
+  --card-foreground: #10242e;
+  --popover: #ffffff;
+  --popover-foreground: #10242e;
+  --primary: #0b5f6b;
+  --primary-foreground: #ffffff;
+  --secondary: #dee7ea;
+  --secondary-foreground: #10242e;
+  --muted: #e2eaed;
+  --muted-foreground: #4a616c;
+  --accent: #d8e4e8;
+  --accent-foreground: #10242e;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #c9d6db;
+  --input: #a9bcc4;
+  --ring: #0b6e7a;
+
+  /* Operations: blue and orange stay apart under every common colour-vision deficiency. */
+  --op-add: #1b5fb0;
+  --op-del: #ad3f17;
+  --op-add-bg: rgb(42 120 214 / 0.13);
+  --op-del-bg: rgb(235 104 52 / 0.15);
+  --op-add-strong: rgb(42 120 214 / 0.32);
+  --op-del-strong: rgb(235 104 52 / 0.36);
+
+  /* Chart marks, validated with the dataviz palette script against both surfaces. */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-grid: #d5e0e4;
+
+  /* Reserved for sync state; always shown with an icon and a label. */
+  --state-good: #1a7544;
+  --state-info: #1b5fb0;
+  --state-import: #5a45c8;
+  --state-warn: #875c00;
+  --state-bad: #b3261e;
+  --state-idle: #4a616c;
+
+  --rpsl-attr: #0b5f6b;
+  --row-hover: #e4edef;
+  --row-selected: #cfe3e7;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #13202a;
+  --foreground: #dfeaee;
+  --card: #192a36;
+  --card-foreground: #dfeaee;
+  --popover: #1e3240;
+  --popover-foreground: #dfeaee;
+  --primary: #5cc8d3;
+  --primary-foreground: #0c1d25;
+  --secondary: #223746;
+  --secondary-foreground: #dfeaee;
+  --muted: #1f3340;
+  --muted-foreground: #9ab1bc;
+  --accent: #29414f;
+  --accent-foreground: #dfeaee;
+  --destructive: #ff8c7f;
+  --destructive-foreground: #2a0d0a;
+  --border: #2b4352;
+  --input: #3f5c6d;
+  --ring: #5cc8d3;
+
+  --op-add: #86bbf6;
+  --op-del: #f6a17b;
+  --op-add-bg: rgb(57 135 229 / 0.17);
+  --op-del-bg: rgb(217 89 38 / 0.19);
+  --op-add-strong: rgb(57 135 229 / 0.42);
+  --op-del-strong: rgb(217 89 38 / 0.46);
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-grid: #263c4a;
+
+  --state-good: #66d695;
+  --state-info: #86bbf6;
+  --state-import: #b7aef7;
+  --state-warn: #edbe55;
+  --state-bad: #ff8c7f;
+  --state-idle: #9ab1bc;
+
+  --rpsl-attr: #6ccdd7;
+  --row-hover: #1f3340;
+  --row-selected: #24495a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-add: var(--op-add);
+  --color-del: var(--op-del);
+  --color-add-bg: var(--op-add-bg);
+  --color-del-bg: var(--op-del-bg);
+  --color-add-strong: var(--op-add-strong);
+  --color-del-strong: var(--op-del-strong);
+  --color-good: var(--state-good);
+  --color-info: var(--state-info);
+  --color-import: var(--state-import);
+  --color-warn: var(--state-warn);
+  --color-bad: var(--state-bad);
+  --color-idle: var(--state-idle);
+  --color-attr: var(--rpsl-attr);
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .condensed {
+    font-stretch: 82%;
+  }
+  .wide {
+    font-stretch: 112%;
+  }
+}
+
+.row-new {
+  animation: row-arrive 1.1s ease-out;
+}
+@keyframes row-arrive {
+  from {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+.live-dot {
+  animation: live-dot 2s ease-in-out infinite;
+}
+@keyframes live-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+.indeterminate {
+  animation: indeterminate 1.6s ease-in-out infinite;
+}
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+/* Mirroring path: a pulse travels each live link, upstream to downstream. */
+.flow-link {
+  position: relative;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, currentColor 35%, transparent);
+}
+.flow-link.is-dashed {
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 45%, transparent) 0 5px, transparent 5px 9px);
+}
+.flow-link > i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 60%, transparent);
+  /* Once per sync that brought new serials (the element is re-keyed for each), never on a loop. */
+  animation: flow-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) var(--flow-delay, 0s) 1 both;
+}
+@keyframes flow-pulse {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 18px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-new,
+  .live-dot,
+  .indeterminate,
+  .flow-link > i {
+    animation: none;
+  }
+  .flow-link > i {
+    display: none;
+  }
+}

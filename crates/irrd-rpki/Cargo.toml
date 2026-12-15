@@ -1,0 +1,30 @@
+[package]
+name = "irrd-rpki"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+irrd-core.workspace = true
+irrd-metrics.workspace = true
+tracing.workspace = true
+# why: RSA PKCS#1 v1.5 / SHA-256 signature verification, plus SHA-1 key identifiers and P-256 point checks (cryptography; CLAUDE.md allows crypto libraries)
+ring = "0.17"
+# why: HTTPS client for RRDP (RFC 8182) fetches; the same blocking client and TLS stack (rustls) the daemon already uses in irrd-import
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+# why: syncfs: one filesystem flush instead of an fsync per RPKI object; per-object fsync costs 5-7 ms on some production disks and made cold starts exceed the repository timeout (already in the tree through tempfile and others; the safe wrapper keeps the crate free of unsafe code)
+rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
+# why: RepoOutcome is part of the explorer's JSON answer (already in the tree through irrd-core)
+serde.workspace = true
+
+[features]
+# Test-only entry points (plain-HTTP clients, `fetch::run_with_http`, panic injection). Enabled only by the
+# dev-dependency on this crate below, so the integration tests see them and no production build does.
+test-util = []
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"
+irrd-rpki = { path = ".", features = ["test-util"] }
+# The full-size oracle tests write the run's log (fetch failures explain live differences).
+tracing-subscriber = "0.3"

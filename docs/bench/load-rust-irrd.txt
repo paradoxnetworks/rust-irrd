@@ -1,0 +1,7 @@
+whois_exact {"queries":1767114,"errors":0,"conns":32,"qps":117750.1354297574,"p50_ms":0.187,"p95_ms":0.643,"p99_ms":0.946,"max_ms":22.978}
+whois_asn {"queries":1739659,"errors":0,"conns":32,"qps":115900.37966833233,"p50_ms":0.206,"p95_ms":0.546,"p99_ms":0.871,"max_ms":38.505}
+whois_set_small {"queries":1689103,"errors":0,"conns":32,"qps":112538.13491607683,"p50_ms":0.182,"p95_ms":0.716,"p99_ms":1.095,"max_ms":223.658}
+whois_mixed {"queries":1748528,"errors":0,"conns":32,"qps":116507.50508659823,"p50_ms":0.209,"p95_ms":0.569,"p99_ms":0.889,"max_ms":40.206}
+graphql_exact {"queries":1144236,"errors":0,"conns":32,"qps":76244.37807232101,"p50_ms":0.406,"p95_ms":0.543,"p99_ms":0.622,"max_ms":14.993}
+graphql_asn {"queries":935745,"errors":0,"conns":32,"qps":62228.47216289985,"p50_ms":0.403,"p95_ms":0.617,"p99_ms":1.435,"max_ms":111.885}
+graphql_set {"queries":512801,"errors":0,"conns":32,"qps":34063.982373954575,"p50_ms":0.437,"p95_ms":0.857,"p99_ms":9.437,"max_ms":349.175}

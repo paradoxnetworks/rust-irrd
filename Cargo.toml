@@ -1,0 +1,81 @@
+[package]
+name = "rust-irrd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rust-irrd"
+path = "src/main.rs"
+
+[dependencies]
+irrd-core.workspace = true
+irrd-rpki.workspace = true
+irrd-storage.workspace = true
+irrd-query.workspace = true
+irrd-whois.workspace = true
+irrd-graphql.workspace = true
+irrd-mirror.workspace = true
+irrd-web.workspace = true
+irrd-rtr.workspace = true
+irrd-bgp.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tokio-util = "0.7"
+toml = "0.8"
+tikv-jemallocator = { version = "0.6", features = ["unprefixed_malloc_on_supported_platforms"] }
+
+[dev-dependencies]
+tempfile = "3"
+irrd-rpsl.workspace = true
+irrd-nrtm.workspace = true
+serde_json.workspace = true
+ring = "0.17"
+
+[workspace]
+resolver = "2"
+members = [".", "crates/*"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "BSD-2-Clause"
+
+[workspace.dependencies]
+irrd-core = { path = "crates/irrd-core" }
+irrd-rpsl = { path = "crates/irrd-rpsl" }
+irrd-storage = { path = "crates/irrd-storage" }
+irrd-query = { path = "crates/irrd-query" }
+irrd-whois = { path = "crates/irrd-whois" }
+irrd-graphql = { path = "crates/irrd-graphql" }
+irrd-import = { path = "crates/irrd-import" }
+irrd-nrtm = { path = "crates/irrd-nrtm" }
+irrd-mirror = { path = "crates/irrd-mirror" }
+irrd-metrics = { path = "crates/irrd-metrics" }
+irrd-web = { path = "crates/irrd-web" }
+irrd-rtr = { path = "crates/irrd-rtr" }
+irrd-rpki = { path = "crates/irrd-rpki" }
+irrd-bgp = { path = "crates/irrd-bgp" }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tokio = { version = "1", features = ["full"] }
+memchr = "2"
+parking_lot = "0.12"
+arc-swap = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
+
+# Vendored with one patch: scalar lists resolve without per-item futures (see vendor/async-graphql/src/dynamic/resolve.rs, "rust-irrd patch").
+[patch.crates-io]
+async-graphql = { path = "vendor/async-graphql" }

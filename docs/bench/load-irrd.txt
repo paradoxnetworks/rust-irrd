@@ -1,0 +1,8 @@
+# reference IRRd 4.5.4, same dump, same queries; graphql via /graphql/ to avoid its redirect
+whois_exact {"queries":209182,"errors":0,"conns":32,"qps":13942.081235629477,"p50_ms":2.269,"p95_ms":2.768,"p99_ms":3.091,"max_ms":48.518}
+whois_asn {"queries":871150,"errors":0,"conns":32,"qps":58047.5654871691,"p50_ms":0.513,"p95_ms":0.817,"p99_ms":1.09,"max_ms":26.152}
+whois_set_small {"queries":344008,"errors":0,"conns":32,"qps":22625.036857802497,"p50_ms":0.494,"p95_ms":1.14,"p99_ms":14.89,"max_ms":485.098}
+whois_mixed {"queries":292872,"errors":0,"conns":32,"qps":19385.2772430151,"p50_ms":1.88,"p95_ms":2.811,"p99_ms":3.339,"max_ms":371.318}
+graphql_exact {"queries":17000,"errors":0,"conns":32,"qps":1131.8292832773395,"p50_ms":26.711,"p95_ms":40.756,"p99_ms":51.806,"max_ms":189.598}
+graphql_asn {"queries":38044,"errors":0,"conns":32,"qps":2533.973714902426,"p50_ms":10.972,"p95_ms":16.764,"p99_ms":47.327,"max_ms":272.225}
+graphql_set {"queries":17789,"errors":0,"conns":32,"qps":1173.4649903257673,"p50_ms":23.13,"p95_ms":47.661,"p99_ms":175.309,"max_ms":492.132}

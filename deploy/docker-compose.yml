@@ -1,0 +1,17 @@
+# Copy config/example.toml to ./config.toml and edit the sources first.
+# The dashboard's token: set RUST_IRRD__WEB__ADMIN_TOKEN, from a secret store rather than this file.
+services:
+  rust-irrd:
+    build: ..
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "43:4343"
+      - "127.0.0.1:8080:8080"   # Keep the dashboard and GraphQL behind a TLS-terminating proxy if exposed.
+    volumes:
+      - ./config.toml:/etc/rust-irrd/config.toml:ro
+      - irrd-data:/var/lib/rust-irrd
+    environment:
+      - RUST_IRRD__WEB__ADMIN_TOKEN
+volumes:
+  irrd-data:

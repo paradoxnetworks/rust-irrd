@@ -1,0 +1,18 @@
+[package]
+name = "irrd-query"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+irrd-core.workspace = true
+irrd-rpsl.workspace = true
+irrd-storage.workspace = true
+parking_lot.workspace = true
+# why: the BGP receiver's RIB view the engine hands to the web API (BgpView)
+irrd-bgp.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+moka = { version = "0.12", features = ["sync"] }
+[dev-dependencies]
+tempfile = "3"

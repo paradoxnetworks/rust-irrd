@@ -1,0 +1,11 @@
+target/
+web/node_modules/
+web/dist/
+/bench-data/
+/dist/
+*.log
+__pycache__/
+.codex/
+.cursor/
+.gemini/
+.impeccable/

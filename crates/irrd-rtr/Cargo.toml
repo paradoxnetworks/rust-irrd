@@ -1,0 +1,16 @@
+[package]
+name = "irrd-rtr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+irrd-core.workspace = true
+irrd-metrics.workspace = true
+parking_lot.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

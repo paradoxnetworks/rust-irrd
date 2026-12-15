@@ -1,0 +1,35 @@
+irrd:
+  database_url: 'postgresql://irrd:irrd@postgres:5432/irrd'
+  redis_url: 'redis://redis'
+  piddir: /tmp/
+  user: nobody
+  group: nogroup
+  server:
+    http:
+      interface: '0.0.0.0'
+      port: 8080
+      url: 'http://127.0.0.1:18090/'
+      workers: 8
+    whois:
+      interface: '0.0.0.0'
+      port: 8043
+      max_connections: 64
+  auth:
+    gnupg_keyring: /tmp/gpg
+    override_password: 'x'
+    set_creation:
+      COMMON:
+        prefix_required: false
+  email:
+    from: 'irrd@example.net'
+    smtp: 'localhost'
+  log:
+    level: WARNING
+  rpki:
+    roa_source: null
+  sources_default: [RADB]
+  sources:
+    RADB:
+      import_source: 'file:///dumps/radb.db.gz'
+      import_serial_source: 'file:///dumps/RADB.CURRENTSERIAL'
+      import_timer: 86400

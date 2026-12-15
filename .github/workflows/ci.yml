@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Every push to main finishes, so the build cache gets saved (it only is after a successful run).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 1
+
+  # Known vulnerabilities in the dependencies. Exceptions, each with its reason, are in .cargo/audit.toml.
+  audit:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+
+  rust:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        # compile-bound: cores cut the test and LTO build. ARM64 is built and tested like x86_64.
+        runner: [blacksmith-8vcpu-ubuntu-2404, blacksmith-8vcpu-ubuntu-2404-arm]
+    runs-on: ${{ matrix.runner }}
+    # Bookworm: the binary must run on Debian 12 and 13.
+    container: rust:1.95-bookworm
+    timeout-minutes: 90
+    env:
+      # Smaller, faster test builds: no debug info, no incremental state to cache.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: web/dist
+      # The image's docker-clean deletes downloaded packages; keep them so the cache below has something to hold.
+      - run: rm -f /etc/apt/apt.conf.d/docker-clean
+      - uses: actions/cache@v6
+        with:
+          path: |
+            /var/cache/apt/archives/*.deb
+            /var/lib/apt/lists
+          key: apt-bookworm-${{ runner.arch }}-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: apt-bookworm-${{ runner.arch }}-
+      # bgpq4 is the test oracle for the prefix-list port: the tests compare our output with it byte for byte.
+      - id: bgpq4
+        uses: actions/cache@v6
+        with:
+          path: /usr/local/bin/bgpq4
+          key: bgpq4-1.12-bookworm-${{ runner.arch }}
+      - name: Build dependencies
+        run: |
+          [ -n "$(ls /var/lib/apt/lists/*_Packages 2>/dev/null)" ] || apt-get update -q
+          pkgs="clang cmake libclang-dev"
+          [ "${{ steps.bgpq4.outputs.cache-hit }}" = true ] || pkgs="$pkgs autoconf automake libtool"
+          apt-get install -y -q $pkgs || { apt-get update -q && apt-get install -y -q $pkgs; }
+      - name: bgpq4 1.12 (test oracle)
+        if: steps.bgpq4.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --depth 1 --branch 1.12 https://github.com/bgp/bgpq4 /tmp/bgpq4
+          cd /tmp/bgpq4 && ./bootstrap && ./configure -q && make -s && make -s install
+      - name: bgpq4 is 1.12
+        run: |
+          bgpq4 -v | grep -q "version: 1.12"
+      # StayRTR is the test oracle for the RTR server: the tests load the same VRPs into both and compare the answers.
+      - id: stayrtr
+        uses: actions/cache@v6
+        with:
+          path: /usr/local/bin/stayrtr
+          key: stayrtr-0.6.4-bookworm-${{ runner.arch }}
+      - if: steps.stayrtr.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.26'
+          cache: false
+      - name: StayRTR 0.6.4 (test oracle)
+        if: steps.stayrtr.outputs.cache-hit != 'true'
+        run: GOBIN=/usr/local/bin go install github.com/bgp/stayrtr/cmd/stayrtr@v0.6.4
+      - name: StayRTR is 0.6.4
+        run: stayrtr -version | grep -q "StayRTR 0.6.4"
+      # rpki-client 9.7 is the test oracle for the RPKI validator: the tests compare our JSON with its, on a
+      # captured real cache. It drops privileges to the _rpki-client user, so that user must exist.
+      - id: rpkiclient
+        uses: actions/cache@v6
+        env:
+          RPKI_CLIENT_SHA256: fdb3b36e8348a97bb9a37986755cdfc3331a47d2fd684f6814d23cdc63efc9ec
+        with:
+          path: /usr/local/sbin/rpki-client
+          key: rpki-client-9.7-fdb3b36e-bookworm-${{ runner.arch }}
+      # The runtime libraries (libssl, libtls from libtls-dev, expat, zlib) come with the -dev packages; they are
+      # installed on warm runs too, because the cached binary is dynamically linked against them.
+      - name: rpki-client 9.7 dependencies
+        run: |
+          pkgs="rsync zstd libssl-dev libtls-dev libexpat1-dev zlib1g-dev"
+          apt-get install -y -q $pkgs || { apt-get update -q && apt-get install -y -q $pkgs; }
+          id _rpki-client >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin _rpki-client
+      - name: rpki-client 9.7 (test oracle)
+        if: steps.rpkiclient.outputs.cache-hit != 'true'
+        env:
+          RPKI_CLIENT_SHA256: fdb3b36e8348a97bb9a37986755cdfc3331a47d2fd684f6814d23cdc63efc9ec
+        run: |
+          mkdir /tmp/rpki-client-src && cd /tmp/rpki-client-src
+          curl -fsSL -o rpki-client-9.7.tar.gz https://cdn.openbsd.org/pub/OpenBSD/rpki-client/rpki-client-9.7.tar.gz
+          echo "$RPKI_CLIENT_SHA256  rpki-client-9.7.tar.gz" | sha256sum -c -
+          mkdir src && tar xzf rpki-client-9.7.tar.gz -C src --strip-components=1 && cd src
+          ./configure -q --with-user=_rpki-client && make -s -j"$(nproc)" && make -s install
+      - name: rpki-client is 9.7
+        run: rpki-client -V 2>&1 | grep -q 9.7
+      # BIRD 2 is the test oracle for the BGP receiver: the tests send the same table to both and compare the
+      # AS paths (crates/irrd-bgp/tests/oracle.rs).
+      - name: BIRD 2 (test oracle)
+        run: |
+          apt-get install -y -q bird2 || { apt-get update -q && apt-get install -y -q bird2; }
+          bird --version 2>&1 | grep -q "BIRD version 2"
+      - uses: Swatinem/rust-cache@v2
+      - run: rustup component add clippy
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p rust-irrd
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rust-irrd-bookworm${{ runner.arch == 'ARM64' && '-arm64' || '' }}
+          path: target/release/rust-irrd
+          retention-days: 30

@@ -1,0 +1,19 @@
+# A reference IRRd v4 deployment for benchmarks and compatibility tests. Not part of rust-irrd itself.
+# DUMP_DIR holds radb.db.gz and RADB.CURRENTSERIAL. See docs/BENCHMARKS.md.
+services:
+  postgres:
+    image: postgres:16
+    environment: {POSTGRES_USER: irrd, POSTGRES_PASSWORD: irrd, POSTGRES_DB: irrd}
+    command: postgres -c shared_buffers=4GB -c max_connections=400 -c synchronous_commit=on
+    shm_size: 2g
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U irrd"], interval: 2s, retries: 60}
+  redis:
+    image: redis:7
+    command: redis-server --save "" --appendonly no
+  irrd:
+    build: .
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_started}}
+    ports: ["127.0.0.1:14343:8043", "127.0.0.1:18090:8080"]
+    volumes:
+      - ./irrd.yaml:/etc/irrd.yaml:ro
+      - ${DUMP_DIR}:/dumps:ro
