@@ -40,7 +40,7 @@ export function CommandPalette({ open, onOpenChange, onHelp }: { open: boolean; 
       <DialogContent hideClose className="overflow-hidden p-0">
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <Command loop filter={(value, search) => (value.startsWith("query:") ? 1 : value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0)}>
-          <CommandInput placeholder="AS52025, 192.0.2.0/24, AS-EXAMPLE, or a page" value={text} onValueChange={setText} />
+          <CommandInput placeholder="AS64496, 192.0.2.0/24, AS-EXAMPLE, or a page" value={text} onValueChange={setText} />
           <CommandList>
             <CommandEmpty>Nothing matches.</CommandEmpty>
             {t && (

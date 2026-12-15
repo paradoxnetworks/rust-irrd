@@ -16,7 +16,7 @@ import { num } from "@/lib/format";
 import { useOverview } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
-export const EXAMPLES = ["AS52025", "8.8.8.0/24", "2001:4860::/32"];
+export const EXAMPLES = ["AS15169", "8.8.8.0/24", "2001:4860::/32"];
 const LIMIT = 1000;
 
 export default function Explorer() {

@@ -52,7 +52,7 @@ import {
 } from "@/lib/rpki";
 import { cn } from "@/lib/utils";
 
-const EXAMPLES = ["AS52025", "8.8.8.0/24", "2001:4860::/32"];
+const EXAMPLES = ["AS15169", "8.8.8.0/24", "2001:4860::/32"];
 const LIMIT = 200;
 /** Link lists longer than this show their first FOLD and a "show all" control. */
 const FOLD = 12;

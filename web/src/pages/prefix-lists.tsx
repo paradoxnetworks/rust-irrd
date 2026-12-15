@@ -269,7 +269,7 @@ export default function PrefixLists() {
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,2fr)_minmax(12rem,1.5fr)_auto_minmax(8rem,1fr)_auto]">
           <label className="grid gap-1 text-xs text-muted-foreground">
             AS or as-set
-            <Input value={form.target} onChange={(e) => set("target", e.target.value)} placeholder="AS52025 or AS-PDXNET" autoFocus spellCheck={false} className="font-mono" />
+            <Input value={form.target} onChange={(e) => set("target", e.target.value)} placeholder="AS64496 or AS-EXAMPLE" autoFocus spellCheck={false} className="font-mono" />
           </label>
           <label className="grid gap-1 text-xs text-muted-foreground">
             Router

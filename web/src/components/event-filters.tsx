@@ -127,7 +127,7 @@ export function EventFilters({ params, set, setMany }: { params: URLSearchParams
           <option value="Rejected">Rejected</option>
         </select>
       </label>
-      <TextFilter label="Origin ASN" value={v("asn")} onCommit={(x) => set("asn", x)} placeholder="AS52025" invalid={(x) => parseAsn(x) === null} hint="Not an AS number, so nothing can match." />
+      <TextFilter label="Origin ASN" value={v("asn")} onCommit={(x) => set("asn", x)} placeholder="AS64496" invalid={(x) => parseAsn(x) === null} hint="Not an AS number, so nothing can match." />
       <TextFilter label="Prefix" value={v("prefix")} onCommit={(x) => set("prefix", x)} placeholder="192.0.2.0/24" invalid={(x) => x.includes("/") && parsePrefix(x) === null} hint="Not a valid prefix; matching it as text." />
       <TextFilter label="AS-SET or route-set" value={v("set")} onCommit={(x) => set("set", x)} placeholder="AS-EXAMPLE" />
       <TextFilter label="Primary key" value={v("pk")} onCommit={(x) => set("pk", x)} placeholder="contains" />
