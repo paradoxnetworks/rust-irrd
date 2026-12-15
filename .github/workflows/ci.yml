@@ -66,6 +66,11 @@ jobs:
           path: web/dist
       # The image's docker-clean deletes downloaded packages; keep them so the cache below has something to hold.
       - run: rm -f /etc/apt/apt.conf.d/docker-clean
+      # actions/cache picks its compression by whether zstd is installed, and finds a cache only by the compression
+      # it was saved with. The image has no zstd and a later step installed it (the RPKI test fixture needs it), so
+      # every restore looked for a gzip cache and every save wrote a zstd one: none was ever found. Install it
+      # before the first cache step.
+      - run: apt-get update -q && apt-get install -y -q zstd
       - uses: actions/cache@v6
         with:
           path: |
