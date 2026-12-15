@@ -144,13 +144,10 @@ async fn overview(State(s): State<Shared>) -> Result<Json<Value>, ApiError> {
     })))
 }
 
-/// What the dashboard shows as the version: the commit this binary was built from, or the package version
-/// when the build could not tell.
+/// What the dashboard shows as the version: the package version, followed by the commit this binary was built
+/// from unless it is a release build or the build could not tell (see build.rs).
 pub(crate) fn build_version() -> &'static str {
-    match env!("IRRD_COMMIT") {
-        "" => env!("CARGO_PKG_VERSION"),
-        commit => commit,
-    }
+    env!("IRRD_VERSION")
 }
 
 async fn timeseries(State(s): State<Shared>) -> Json<Value> {

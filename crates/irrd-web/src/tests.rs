@@ -138,8 +138,10 @@ async fn overview_and_sources() {
         let out = std::process::Command::new("git").args(["rev-parse", "HEAD"]).current_dir(env!("CARGO_MANIFEST_DIR")).output().ok()?;
         out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
     });
-    match head {
-        Some(sha) => assert_eq!(v["version"], sha[..7]),
+    // A build of a release tag shows the package version alone.
+    let release = std::env::var("GITHUB_REF_TYPE").is_ok_and(|t| t == "tag");
+    match head.filter(|_| !release) {
+        Some(sha) => assert_eq!(v["version"], format!("{} ({})", env!("CARGO_PKG_VERSION"), &sha[..7])),
         None => assert_eq!(v["version"], env!("CARGO_PKG_VERSION")),
     }
     assert_eq!(v["routes"], 1);
