@@ -26,7 +26,11 @@ pub fn fixture_cache() -> &'static Path {
         let user = std::env::var("USER").unwrap_or_else(|_| "nouser".into());
         let base = Path::new(env!("CARGO_TARGET_TMPDIR"));
         let dir = base.join(format!("irrd-rpki-fixture-{user}-{}", &hash[..16]));
-        if dir.join("ta").is_dir() {
+        // Complete when the trust anchor is there. Its directory alone is not enough: a build cache can restore
+        // the directories of target/tmp without their files (CI's did), and every oracle comparison then ran
+        // on an empty cache.
+        let complete = |dir: &Path| dir.join("ta/ripe/ripe-ncc-ta.cer").is_file();
+        if complete(&dir) {
             return dir;
         }
         let part = dir.with_extension(format!("part{}", std::process::id()));
@@ -41,10 +45,14 @@ pub fn fixture_cache() -> &'static Path {
             .status()
             .expect("running tar (needs tar and zstd)");
         assert!(st.success(), "unpacking the fixture cache");
+        if !complete(&dir) {
+            // What is left of an earlier unpack, see above: the rename needs it gone.
+            let _ = std::fs::remove_dir_all(&dir);
+        }
         if std::fs::rename(&part, &dir).is_err() {
             // Another process won the race; its directory is complete.
             std::fs::remove_dir_all(&part).expect("remove unpack dir");
-            assert!(dir.join("ta").is_dir(), "fixture cache missing after rename race");
+            assert!(complete(&dir), "fixture cache missing after rename race");
         }
         dir
     })
