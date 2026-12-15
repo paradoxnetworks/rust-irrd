@@ -14,6 +14,10 @@ systemctl enable --now rust-irrd
 
 # Or containers
 cd deploy && cp ../config/example.toml config.toml && docker compose up -d
+
+# Or the published image (linux/amd64 and linux/arm64, built from the binaries CI tested)
+docker run -d -p 43:4343 -p 127.0.0.1:8080:8080 -v ./config.toml:/etc/rust-irrd/config.toml:ro \
+  -v irrd-data:/var/lib/rust-irrd ghcr.io/paradoxnetworks/rust-irrd:latest
 ```
 
 CI builds and tests both x86_64 and ARM64. The ARM64 binary has not been run in production.

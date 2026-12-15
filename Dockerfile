@@ -19,6 +19,7 @@ RUN cargo build --release --locked -p rust-irrd && mkdir -p /data
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=build /src/target/release/rust-irrd /usr/local/bin/rust-irrd
+COPY LICENSE THIRD-PARTY-NOTICES.md /usr/share/doc/rust-irrd/
 # The image runs as nonroot (65532): the data directory, and so a fresh named volume, must belong to it.
 COPY --from=build --chown=65532:65532 /data /var/lib/rust-irrd
 # Port 43 is below 1024: inside the container, bind 4343 and publish it as 43.

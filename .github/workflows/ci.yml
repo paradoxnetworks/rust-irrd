@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 concurrency:
@@ -143,6 +144,8 @@ jobs:
           apt-get install -y -q bird2 || { apt-get update -q && apt-get install -y -q bird2; }
           bird --version 2>&1 | grep -q "BIRD version 2"
       - uses: Swatinem/rust-cache@v2
+      # A restored cache has the directories the tests made in target/tmp without their files: start it empty.
+      - run: rm -rf target/tmp
       - run: rustup component add clippy
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
@@ -152,3 +155,42 @@ jobs:
           name: rust-irrd-bookworm${{ runner.arch == 'ARM64' && '-arm64' || '' }}
           path: target/release/rust-irrd
           retention-days: 30
+
+  # Container images from the binaries the rust job built and tested: nothing is compiled again. A push to main
+  # publishes :main; a tag v1.2.3 publishes :1.2.3 and :latest.
+  docker:
+    if: github.event_name == 'push'
+    needs: rust
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-irrd-bookworm
+          path: image/amd64
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-irrd-bookworm-arm64
+          path: image/arm64
+      - name: Build and push
+        run: |
+          mkdir image/data
+          cp LICENSE THIRD-PARTY-NOTICES.md image/
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tags="-t $IMAGE:${GITHUB_REF_NAME#v} -t $IMAGE:latest"
+          else
+            tags="-t $IMAGE:$GITHUB_REF_NAME"
+          fi
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # The default builder cannot push two platforms in one image; no emulation is needed, as no RUN step runs.
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 --push $tags \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=BSD-2-Clause" \
+            -f deploy/Dockerfile.artifact image
