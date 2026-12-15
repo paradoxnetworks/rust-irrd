@@ -106,7 +106,8 @@ async fn session_up_and_table() {
     let st = r.view.sessions().into_iter().find(|x| x.name == name).unwrap();
     assert_eq!((st.state, st.updates), (SessionState::Established, 3));
     assert_eq!(irrd_metrics::BGP_SESSION_UP.with_label_values(&[name]).get(), 1);
-    assert_eq!(irrd_metrics::BGP_PREFIXES.with_label_values(&[name]).get(), 4);
+    // Set just after the RIB is: wait for it.
+    assert!(until(5.0, || irrd_metrics::BGP_PREFIXES.with_label_values(&[name]).get() == 4).await);
     assert_eq!(irrd_metrics::BGP_UPDATES.with_label_values(&[name]).get(), 3);
     // Withdrawn again, from both families.
     s.send(&withdraw(&[prefix("2001:db8::/32")])).await.unwrap();
@@ -154,7 +155,8 @@ async fn max_prefixes_cease() {
     let m = s.recv_skip_keepalives(Duration::from_secs(5)).await.expect("a NOTIFICATION");
     assert_eq!(notification(&m), (6, 1));
     assert!(until(5.0, || count(&r.view, name) == 0 && state(&r.view, name) == Some(SessionState::Idle)).await);
-    assert_eq!(irrd_metrics::BGP_PREFIXES.with_label_values(&[name]).get(), 0);
+    // The gauge follows the RIB: it is set to 0 when the session's task ends, after the NOTIFICATION is sent.
+    assert!(until(5.0, || irrd_metrics::BGP_PREFIXES.with_label_values(&[name]).get() == 0).await);
 }
 
 /// The memory budget (ruling R16b): when an UPDATE takes the RIB past `max_rib_bytes`, the session with the
