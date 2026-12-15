@@ -17,8 +17,6 @@ use std::sync::Arc;
 
 /// RFC 7999 BLACKHOLE, 65535:666.
 pub const BLACKHOLE: u32 = 0xFFFF_029A;
-/// 52025:666, the blackhole community routes are also tagged with.
-pub const BLACKHOLE_52025: u32 = 0xCB59_029A;
 
 type SessionId = u32;
 type PathId = u32;
@@ -228,6 +226,9 @@ pub struct Rib {
     /// Estimated heap bytes of the origin index's sets, kept as routes are indexed and unindexed, so that
     /// [`Rib::bytes`] takes constant time.
     origin_bytes: usize,
+    /// Communities that mark a blackhole route besides [`BLACKHOLE`]: the daemon's
+    /// `bgp.blackhole_communities`, set by the sessions' `serve`.
+    pub blackhole_communities: Vec<u32>,
 }
 
 impl Default for Rib {
@@ -246,6 +247,7 @@ impl Rib {
             paths: PathStore::default(),
             routes: 0,
             origin_bytes: 0,
+            blackhole_communities: Vec::new(),
         }
     }
 
@@ -294,7 +296,7 @@ impl Rib {
                 tracing::debug!(session, prefixes = u.announced.len(), length = path_len(path), "BGP AS path too long, treated as withdraw");
                 Some(&mut a.path_too_long)
             }
-            Some(_) if u.communities.iter().any(|&c| c == BLACKHOLE || c == BLACKHOLE_52025) => {
+            Some(_) if u.communities.iter().any(|&c| c == BLACKHOLE || self.blackhole_communities.contains(&c)) => {
                 tracing::debug!(session, prefixes = u.announced.len(), "BGP blackhole routes dropped");
                 Some(&mut a.dropped_blackhole)
             }
@@ -915,8 +917,11 @@ mod tests {
     #[test]
     fn blackhole_dropped() {
         let mut rib = Rib::new();
-        rib.apply("a", &announce(&["192.0.2.0/24"], &[64500]));
-        for community in [0xFFFF_029A, 0xCB59_029A] {
+        // 64500:666 is a blackhole community only once configured.
+        let u = Update { communities: vec![0xFBF4_029A], ..announce(&["192.0.2.0/24"], &[64500]) };
+        assert_eq!(rib.apply("a", &u), Applied { announced: 1, ..Applied::default() });
+        rib.blackhole_communities = vec![0xFBF4_029A];
+        for community in [0xFFFF_029A, 0xFBF4_029A] {
             let u = Update { communities: vec![0xFDE8_0001, community], ..announce(&["192.0.2.0/24", "198.51.100.1/32"], &[64500]) };
             assert_eq!(rib.apply("a", &u), Applied { dropped_blackhole: 2, ..Applied::default() });
             // The blackhole announcement replaces the earlier route: the RIB must not keep a stale one.

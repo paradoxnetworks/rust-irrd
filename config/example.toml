@@ -113,6 +113,7 @@ roa_import_timer = 3600           # seconds between ROA polls (StayRTR uses 600)
 # hold_time = 90                  # seconds offered; the session uses the smaller of this and the neighbour's
 # max_prefixes = 1500000          # per session; one more ends it (Cease) and drops its routes
 # max_rib_mb = 600                # memory budget, all sessions together: past it the largest session ends (Cease 6/8)
+# blackhole_communities = ["64500:666"]   # besides RFC 7999's 65535:666: routes carrying one are not stored
 #
 # [[bgp.neighbors]]               # the only addresses allowed to connect
 # name = "collector-1"            # the session's name in the explorer, the logs and the metrics

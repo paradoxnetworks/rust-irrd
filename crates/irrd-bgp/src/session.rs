@@ -92,6 +92,7 @@ pub fn serve(cfg: Config, view: BgpView, cancel: CancellationToken) -> io::Resul
         listeners.push(TcpListener::from_std(l)?);
     }
     let bound = listeners.iter().map(TcpListener::local_addr).collect::<io::Result<Vec<_>>>()?;
+    view.write().blackhole_communities.clone_from(&cfg.blackhole_communities);
     // Every configured session is listed, down, from the start: `irrd_bgp_session_up == 0` alerts on one that
     // never came up.
     let now = now_ms();

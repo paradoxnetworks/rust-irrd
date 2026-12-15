@@ -35,12 +35,15 @@ pub struct Config {
     /// this, the session with the largest share ([`rib::Rib::share`]) gets Cease (6/8, out of resources) and
     /// its routes go at once. The daemon's `bgp.max_rib_mb`.
     pub max_rib_bytes: usize,
+    /// Communities that mark a blackhole route besides RFC 7999's 65535:666, as `(asn << 16) | value`:
+    /// routes carrying one are not stored. The daemon's `bgp.blackhole_communities`.
+    pub blackhole_communities: Vec<u32>,
     pub neighbors: Vec<Neighbor>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { listen: vec![], local_as: 0, router_id: Ipv4Addr::UNSPECIFIED, hold_time: 90, max_prefixes: 1_500_000, max_rib_bytes: 600 << 20, neighbors: vec![] }
+        Config { listen: vec![], local_as: 0, router_id: Ipv4Addr::UNSPECIFIED, hold_time: 90, max_prefixes: 1_500_000, max_rib_bytes: 600 << 20, blackhole_communities: vec![], neighbors: vec![] }
     }
 }
 

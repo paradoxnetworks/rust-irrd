@@ -286,7 +286,7 @@ impl Rpki {
 #[derive(Deserialize, Debug, Clone, PartialEq)]
 #[serde(deny_unknown_fields, default)]
 pub struct Bgp {
-    /// Addresses to listen on, e.g. `["[::]:1179"]` (TCP 179 stays with the node's BIRD). Empty: off.
+    /// Addresses to listen on, e.g. `["[::]:1179"]` (not 179: that stays with a BGP daemon on the same host). Empty: off.
     pub listen: Vec<String>,
     pub local_as: u32,
     pub router_id: Option<std::net::Ipv4Addr>,
@@ -297,6 +297,9 @@ pub struct Bgp {
     /// The memory budget of the RIB, all sessions together, in MB (2^20 bytes) of its estimated heap
     /// (`irrd_bgp_rib_bytes`): past it, the session with the largest share of it ends (Cease 6/8) and its routes go.
     pub max_rib_mb: usize,
+    /// Communities that mark a blackhole route besides RFC 7999's 65535:666, as `"ASN:value"` (each 0 to
+    /// 65535): routes carrying one are not stored.
+    pub blackhole_communities: Vec<String>,
     /// The only addresses allowed to connect; any other connection is closed unread.
     pub neighbors: Vec<BgpNeighbor>,
 }
@@ -304,7 +307,7 @@ pub struct Bgp {
 impl Default for Bgp {
     fn default() -> Self {
         let d = irrd_bgp::Config::default();
-        Bgp { listen: vec![], local_as: 0, router_id: None, hold_time: d.hold_time, max_prefixes: d.max_prefixes, max_rib_mb: d.max_rib_bytes >> 20, neighbors: vec![] }
+        Bgp { listen: vec![], local_as: 0, router_id: None, hold_time: d.hold_time, max_prefixes: d.max_prefixes, max_rib_mb: d.max_rib_bytes >> 20, blackhole_communities: vec![], neighbors: vec![] }
     }
 }
 
@@ -317,6 +320,12 @@ pub struct BgpNeighbor {
     pub remote_as: u32,
 }
 
+/// A standard community `"ASN:value"` (RFC 1997), both halves 0 to 65535, as the 32 bits on the wire.
+fn community(s: &str) -> Option<u32> {
+    let (asn, value) = s.split_once(':')?;
+    Some((u32::from(asn.parse::<u16>().ok()?) << 16) | u32::from(value.parse::<u16>().ok()?))
+}
+
 impl Bgp {
     pub fn to_bgp(&self) -> irrd_bgp::Config {
         irrd_bgp::Config {
@@ -326,6 +335,8 @@ impl Bgp {
             hold_time: self.hold_time,
             max_prefixes: self.max_prefixes,
             max_rib_bytes: self.max_rib_mb.saturating_mul(1 << 20),
+            // validate() refused whatever does not parse
+            blackhole_communities: self.blackhole_communities.iter().filter_map(|c| community(c)).collect(),
             neighbors: self.neighbors.iter().map(|n| irrd_bgp::Neighbor { name: n.name.clone(), address: n.address, remote_as: n.remote_as }).collect(),
         }
     }
@@ -356,6 +367,9 @@ impl Bgp {
         }
         if self.max_rib_mb == 0 {
             bail!("bgp.max_rib_mb must be at least 1");
+        }
+        if let Some(c) = self.blackhole_communities.iter().find(|c| community(c).is_none()) {
+            bail!("bgp.blackhole_communities: {c:?} is not a community, e.g. \"64500:666\"");
         }
         if !self.listen.is_empty() {
             if self.neighbors.is_empty() {
@@ -920,6 +934,12 @@ remote_as = 4200000000
         refused(&on.replace("local_as = 65000", "local_as = 65000\nmax_rib_mb = 0"), "bgp.max_rib_mb");
         let small = parse(&format!("{BASE}{}", on.replace("local_as = 65000", "local_as = 65000\nmax_rib_mb = 8")), std::iter::empty()).unwrap();
         assert_eq!(small.bgp.to_bgp().max_rib_bytes, 8 << 20);
+        assert!(c.bgp.to_bgp().blackhole_communities.is_empty(), "only RFC 7999's unless configured");
+        let bh = parse(&format!("{BASE}{}", on.replace("local_as = 65000", "local_as = 65000\nblackhole_communities = [\"64500:666\", \"0:65535\"]")), std::iter::empty()).unwrap();
+        assert_eq!(bh.bgp.to_bgp().blackhole_communities, [(64500 << 16) | 666, 65535]);
+        for bad in ["666", "64500:", "65536:1", "1:65536", "64500:666:1", "a:b"] {
+            refused(&on.replace("local_as = 65000", &format!("local_as = 65000\nblackhole_communities = [\"{bad}\"]")), "bgp.blackhole_communities");
+        }
         refused(&on.replace("name = \"collector-1\"", "name = \"\""), "name");
         refused("[bgp]\nbogus = 1\n", "bogus");
         // Neighbours without listen: allowed (off), and still checked.

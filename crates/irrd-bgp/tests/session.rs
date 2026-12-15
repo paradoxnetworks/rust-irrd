@@ -22,6 +22,7 @@ fn config(neighbors: &[(&str, IpAddr)]) -> Config {
         hold_time: 90,
         max_prefixes: 1000,
         max_rib_bytes: 600 << 20,
+        blackhole_communities: vec![],
         neighbors: neighbors.iter().map(|&(name, address)| Neighbor { name: name.into(), address, remote_as: PEER_AS }).collect(),
     }
 }
@@ -525,10 +526,12 @@ async fn route_refresh_resets() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn drops_are_counted() {
     let name = "drops-test";
-    let r = receiver(config(&[(name, LO1)]));
+    // 64500:666 is configured as a blackhole community besides RFC 7999's 65535:666.
+    let r = receiver(Config { blackhole_communities: vec![0xFBF4_029A], ..config(&[(name, LO1)]) });
     let mut s = Speaker::establish(r.addr, Some(LO1), PEER_AS, 90, &[V4]).await;
-    // Blackhole: 3 prefixes.
-    s.send(&announce(&v4s(12, 3), &seq(&[PEER_AS]), &[0xFFFF_029A])).await.unwrap();
+    // Blackhole: 3 prefixes, 2 with the RFC 7999 community and 1 with the configured one.
+    s.send(&announce(&v4s(12, 2), &seq(&[PEER_AS]), &[0xFFFF_029A])).await.unwrap();
+    s.send(&announce(&[prefix("10.16.0.0/24")], &seq(&[PEER_AS]), &[0xFBF4_029A])).await.unwrap();
     // Treat-as-withdraw: a MULTI_EXIT_DISC of 3 octets, 2 prefixes.
     let mut a = attrs(&seq(&[PEER_AS]), &[], true);
     a.extend_from_slice(&[0x80, 4, 3, 0, 0, 0]);

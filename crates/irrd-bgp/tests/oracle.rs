@@ -66,8 +66,11 @@ struct Group {
     prefixes: Vec<Prefix>,
 }
 
+/// 64500:666, configured as a further blackhole community (`Config::blackhole_communities`).
+const BLACKHOLE_CONFIGURED: u32 = (64500 << 16) | 666;
+
 fn blackhole(g: &Group) -> bool {
-    g.communities.iter().any(|&c| c == BLACKHOLE || c == irrd_bgp::rib::BLACKHOLE_52025)
+    g.communities.iter().any(|&c| c == BLACKHOLE || c == BLACKHOLE_CONFIGURED)
 }
 
 /// A seeded table: `ROUTES` distinct prefixes (about 70% IPv4) over 1,500 attribute sets with paths of 1 to
@@ -96,7 +99,7 @@ fn table() -> Vec<Group> {
             }
             let mut communities: Vec<u32> = (0..rng.below(5)).map(|_| ((rng.asn() & 0xffff).max(1) << 16) | rng.below(1000) as u32).collect();
             if i % 300 == 7 {
-                communities.push(if i % 600 == 7 { BLACKHOLE } else { irrd_bgp::rib::BLACKHOLE_52025 });
+                communities.push(if i % 600 == 7 { BLACKHOLE } else { BLACKHOLE_CONFIGURED });
             }
             Group { path: AsPath(segs), communities, prefixes: vec![] }
         })
@@ -290,6 +293,7 @@ async fn rib_matches_bird() {
         listen: vec!["127.0.0.1:0".into()],
         local_as: LOCAL_AS,
         router_id: "192.0.2.1".parse().unwrap(),
+        blackhole_communities: vec![BLACKHOLE_CONFIGURED],
         neighbors: vec![
             Neighbor { name: "oracle".into(), address: LO, remote_as: PEER_AS },
             Neighbor { name: "oracle-2byte".into(), address: LO2, remote_as: PEER_AS },

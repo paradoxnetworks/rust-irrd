@@ -325,6 +325,7 @@ router_id = "192.0.2.1"
 # hold_time = 90                # seconds offered; a session uses the smaller of this and the collector's
 # max_prefixes = 1500000        # per session; one more ends it (Cease 6/1) and drops its routes
 # max_rib_mb = 600              # memory budget, all sessions together; see below
+# blackhole_communities = ["64500:666"]   # besides 65535:666: routes carrying one are not stored
 
 [[bgp.neighbors]]
 name = "collector-1"            # the session's name in the explorer, the logs and the metrics
@@ -366,13 +367,13 @@ remote_as = 64500
 - **What is not stored, and counted** in `irrd_bgp_dropped_total{session,reason}` (in prefixes, except
   `attribute_discard`, in attributes) and logged with the session's name, at most one line per reason per
   session per minute with the number suppressed: routes with the blackhole community 65535:666 (RFC 7999) or
-  52025:666 (that of AS52025, the network that runs irr.fyi; built in), both counted as `blackhole`; RFC 7606 treat-as-withdraw
+  one listed in `blackhole_communities` (a network's own, as `"ASN:value"`; none by default), counted as `blackhole`; RFC 7606 treat-as-withdraw
   (`treat_as_withdraw`); AS paths over 255 ASes (`path_too_long`); malformed attributes the update stands
   without (`attribute_discard`). Malformed messages otherwise end the session with the NOTIFICATION RFC 4271
   and RFC 7606 call for.
 - **Checked:** `local_as` and `router_id` must be set and `neighbors` must not be empty when `listen` is;
   neighbour names and addresses must be unique; `hold_time` is at least 3 seconds (the receiver never offers
-  0 itself; a collector's 0 is accepted, see above); `max_prefixes` and `max_rib_mb` are at least 1.
+  0 itself; a collector's 0 is accepted, see above); `max_prefixes` and `max_rib_mb` are at least 1; each of `blackhole_communities` is `"ASN:value"`, both 0 to 65535.
 
 A change to `[bgp]` takes a restart, as every setting outside `[[sources]]`: a SIGHUP reload logs that it
 changed and leaves the running sessions as they are.
