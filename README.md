@@ -80,5 +80,6 @@ licences (MIT or Apache-2.0, in that directory).
 
 Parts of this code are ports of, or follow the behaviour of, [IRRd](https://github.com/irrdnet/irrd),
 [bgpq4](https://github.com/bgp/bgpq4), [rpki-client](https://www.rpki-client.org/), openrsync,
-[StayRTR](https://github.com/bgp/stayrtr) and OpenBGPD. The trust anchor locators and constraints in
-`config/tals` are the ones rpki-client ships.
+[StayRTR](https://github.com/bgp/stayrtr), OpenBGPD and OpenSSL. Their copyright notices and licences are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The trust anchor locators and constraints in `config/tals`
+are the ones rpki-client ships.
