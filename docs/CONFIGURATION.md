@@ -114,7 +114,8 @@ for example `/arista/v4/AS-EXAMPLE` or `/juniper/v6/AS65000:AS-CUST` (`_` may st
 `ext-acl` (Cisco extended ACL, IPv4), `cisco`, `json`, and bgpq4's other outputs: `junos-prefix-list` (`-J`),
 `junos-route-filter-list` (`-J -z`), `nokia` (`-N`), `nokia-mdcli` (`-n`), `srlinux` (`-n2`), `huawei` (`-U`),
 `huawei-xpl` (`-u`), `openbgpd` (`-B`), `openbgpd-prefix-set` (`-B -E`). `?name=` names the list (default `NN`); `?sources=`
-picks sources; `?aggregate=false` leaves adjacent prefixes unmerged (bgpq4 without `-A`; go-irr always aggregates).
+picks sources, as does a fourth path segment for clients that cannot send a query string (Arista EOS `source` URLs):
+`/eos/v4/AS-EXAMPLE/RPKI,RIPE,RADB`; `?aggregate=false` leaves adjacent prefixes unmerged (bgpq4 without `-A`; go-irr always aggregates).
 Junos prefix-lists get neither `-A` nor `-R`, which bgpq4 refuses for them. The dashboard's Prefix Lists page builds the same URLs.
 
 AS-path filters take `as-path-in` (bgpq4 `-f ASN`) or `as-path-out` (`-G ASN`) in place of the family:

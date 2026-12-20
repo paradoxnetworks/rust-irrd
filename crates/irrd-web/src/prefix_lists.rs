@@ -2,7 +2,7 @@
 //! AS-SET}`, with go-irr's bgpq4 options (`-A -m 24|48 -R 24|48`, Junos as route-filters). The prefixes
 //! come from this daemon's data as bgpq4 would fetch them (`!g`/`!6` for an AS, `!a` for a set), and
 //! irrd_core::bgpq4, a port of bgpq4, turns them into router configuration. `?sources=` and `?name=`
-//! work as in go-irr; results are cached.
+//! work as in go-irr; results are cached. `/{vendor}/{af}/{target}/{sources}` is `?sources=` in the path.
 //!
 //! `/{vendor}/as-path-in/{target}` and `/as-path-out/` are bgpq4's `-f` and `-G` as-path filters, for the
 //! ASes in the target (the AS itself, or a set's members as `!i set,1` gives them). bgpq4 takes the AS
@@ -117,6 +117,15 @@ fn strip_eos_headers(out: &str) -> String {
     } else {
         rest
     }
+}
+
+/// `/{vendor}/{af}/{target}/{sources}`: `?sources=` in the path, for clients that cannot send a query
+/// string (Arista EOS `source` URLs). Our addition to go-irr's URLs.
+pub async fn handle_path_sources(st: State<Shared>, vendor: &'static str, Path((af, target, sources)): Path<(String, String, String)>, Query(mut q): Query<HashMap<String, String>>) -> Response {
+    if q.insert("sources".into(), sources).is_some() {
+        return bad("sources are given in the path and in ?sources=: use one");
+    }
+    handle(st, Path((vendor.to_string(), af, target)), Query(q)).await
 }
 
 pub async fn handle(State(s): State<Shared>, Path((vendor, af, target)): Path<(String, String, String)>, Query(q): Query<HashMap<String, String>>) -> Response {

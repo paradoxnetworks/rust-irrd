@@ -207,6 +207,9 @@ struct Ui;
 
 pub fn router(state: Shared) -> Router {
     let graphql_limit = state.cfg.graphql_max_request_bytes;
+    let path_sources = prefix_lists::VENDORS.iter().fold(Router::new(), |r, &(vendor, _)| {
+        r.route(&format!("/{vendor}/{{af}}/{{target}}/{{sources}}"), get(move |st, path, q| prefix_lists::handle_path_sources(st, vendor, path, q)))
+    });
     Router::new()
         .route("/graphql", post(graphql_post).get(graphql_get).layer(DefaultBodyLimit::max(graphql_limit)))
         .route("/metrics", get(metrics))
@@ -233,6 +236,7 @@ pub fn router(state: Shared) -> Router {
         .route("/huawei-xpl/{af}/{target}", get(prefix_list_vendor::<16>))
         .route("/openbgpd/{af}/{target}", get(prefix_list_vendor::<17>))
         .route("/openbgpd-prefix-set/{af}/{target}", get(prefix_list_vendor::<18>))
+        .merge(path_sources)
         .route("/brand/{file}", get(brand_logo))
         .route("/v1/status", get(status_page))
         .route("/readyz", get(readyz))

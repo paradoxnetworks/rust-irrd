@@ -315,6 +315,12 @@ async fn prefix_lists_as_go_irr() {
     let (st, _, _) = get("/json/v4/AS-A?sources=T").await;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(get("/json/v4/AS-A?sources=NOPE").await.0, StatusCode::BAD_REQUEST);
+    // The sources in the path, for clients that cannot send a query string (Arista EOS).
+    let (st, _, by_path) = get("/cisco/v4/AS-A/t,T").await;
+    assert_eq!((st, by_path), (StatusCode::OK, get("/cisco/v4/AS-A?sources=T").await.2));
+    assert_eq!(get("/eos/v4/AS-A/T").await.2, "seq 1 permit 192.0.2.0/24\n");
+    assert_eq!(get("/json/v4/AS-A/NOPE").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(get("/json/v4/AS-A/T?sources=T").await.0, StatusCode::BAD_REQUEST, "one place or the other");
     assert_eq!(get("/cisco/v5/AS-A").await.0, StatusCode::BAD_REQUEST);
     assert_eq!(get("/cisco/v4/192.0.2.0").await.0, StatusCode::BAD_REQUEST);
     assert_eq!(get("/cisco/v4/AS-A?name=x%0Ano").await.0, StatusCode::BAD_REQUEST, "names go into router config");
