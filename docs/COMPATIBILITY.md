@@ -50,7 +50,7 @@ The harnesses compare after:
 | Free-text search of person/role names matches whole words via an index; IRRd matches any substring by scanning | Deliberate |
 | Lenient parsing: invalid non-key attributes (e.g. an odd `mnt-by`) don't reject the object; IRRd rejects it. `members` split on whitespace as well as commas | Deliberate superset: more mirrored objects, never fewer |
 | ASDOT (`AS1.10`) accepted in data and queries; IRRd gates it behind a setting | Deliberate |
-| `!v` answers `IRRd -- version 4.5.0-compatible rust-irrd 0.1.0`, so that version-sniffing clients keep working | Deliberate |
+| `!v` answers `IRRd -- version 4.5.0-compatible rust-irrd 0.1.1`, so that version-sniffing clients keep working | Deliberate |
 | `recursiveSetMembers` on a set with no members: `[]`. IRRd 4.5.4 returns `[""]` | Deliberate: IRRd quirk |
 | `rpslObjects` with no selective argument: `Your query must be more specific.` IRRd 4.5.4 returns `Internal server error` for a query without any argument | Deliberate: clearer error |
 | Set expansion over a configured limit fails with an error; IRRd has no limits | Deliberate |

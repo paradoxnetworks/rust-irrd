@@ -1399,7 +1399,7 @@ checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
 
 [[package]]
 name = "irrd-bench"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "flate2",
@@ -1412,7 +1412,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-bgp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "irrd-bgp",
  "irrd-core",
@@ -1427,7 +1427,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1436,7 +1436,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-graphql"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-graphql",
  "irrd-core",
@@ -1452,7 +1452,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-import"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "bzip2",
@@ -1472,14 +1472,14 @@ dependencies = [
 
 [[package]]
 name = "irrd-metrics"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prometheus",
 ]
 
 [[package]]
 name = "irrd-mirror"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "irrd-core",
@@ -1500,7 +1500,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-nrtm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1524,7 +1524,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-query"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "irrd-bgp",
@@ -1540,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-rpki"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "irrd-core",
  "irrd-metrics",
@@ -1557,7 +1557,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-rpsl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "criterion",
  "irrd-core",
@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-rtr"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "irrd-core",
  "irrd-metrics",
@@ -1580,7 +1580,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "irrd-core",
@@ -1596,7 +1596,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-web"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "async-graphql",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "irrd-whois"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "irrd-core",
  "irrd-metrics",
@@ -2468,7 +2468,7 @@ dependencies = [
 
 [[package]]
 name = "rust-irrd"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "irrd-bgp",
