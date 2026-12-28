@@ -64,7 +64,7 @@ Every data key begins with a 4-byte big-endian **generation**. Each source point
 
 | Condition | Response |
 |---|---|
-| NRTMv3 journal gone, upstream reset, stream starts past our serial | Persist `force_reload`, reload from snapshot (rate limited) |
+| NRTMv3 journal gone or our serial too old for the upstream, upstream reset, stream starts past our serial | Persist `force_reload`, reload from snapshot (rate limited) |
 | Out-of-order or malformed stream | Reject; valid committed prefix stays. After 3 rejected attempts, reload |
 | Connection lost mid-stream | Keep committed prefix, resume at the next serial |
 | Serial gap inside a stream | Count, warn, history. Reload if `reload_on_serial_gap`. Default is warn: real streams have gaps (RADB had 29 in the first hour), and IRRd accepts them |

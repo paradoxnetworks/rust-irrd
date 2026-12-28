@@ -172,7 +172,8 @@ fn classify_comment(p: &str, source: &str) -> Option<Comment> {
     }
     if body.starts_with("ERROR") {
         // IRRd: "Serials 1 - 5 do not exist". RIPE: "%ERROR:401: invalid range: Not within 10-20".
-        let gone = ["DO NOT EXIST", "INVALID RANGE", "NOT WITHIN", "OUT OF RANGE", "NOT AVAILABLE"];
+        // AFRINIC: "%ERROR:401: (Requesting serials older than 14 days will be rejected)".
+        let gone = ["DO NOT EXIST", "SERIALS OLDER THAN", "INVALID RANGE", "NOT WITHIN", "OUT OF RANGE", "NOT AVAILABLE"];
         let msg = p.trim().to_string();
         return Some(if gone.iter().any(|g| upper.contains(g)) { Comment::JournalGone(msg) } else { Comment::Error(msg) });
     }
@@ -516,6 +517,9 @@ mod tests {
             let (r, _) = run(&s, &cfg(), msg);
             assert!(matches!(r, Err(NrtmError::NeedsReload(_))), "{msg}");
         }
+        // AFRINIC (whois.afrinic.net:43003, 2026-12-27), though its range still began at serial 1.
+        let (r, _) = run(&s, &cfg(), "%ERROR:401: (Requesting serials older than 14 days will be rejected)\n\n");
+        assert!(matches!(r, Err(NrtmError::NeedsReload(_))), "{r:?}");
         // A refusal is not a lost journal: no reload.
         let (r, _) = run(&s, &cfg(), "%% ERROR: access denied\n");
         assert!(matches!(r, Err(NrtmError::Refused { .. })), "{r:?}");
